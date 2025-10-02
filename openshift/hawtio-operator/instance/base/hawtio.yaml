@@ -1,0 +1,28 @@
+apiVersion: hawt.io/v2
+kind: Hawtio
+metadata:
+  name: hawtio-online
+spec:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 200m
+      memory: 32Mi
+    limits:
+      cpu: '1'
+      memory: 200Mi
+  type: Cluster
+  auth:
+    internalSSL: true
+    clientCertCommonName: hawtio-online.hawtio.svc
+    clientCertCheckSchedule: '* */12 * * *'
+  config:
+    branding:
+      appName: >-
+        Hawtio Online Console
+    about:
+      title: >-
+        Hawtio Online Console
+      additionalInfo: |
+        The Hawtio Online Console eases the discovery and management of 'hawtio-enabled'
+        applications deployed on Kubernetes/OpenShift.

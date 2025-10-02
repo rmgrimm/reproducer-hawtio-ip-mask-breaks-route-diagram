@@ -1,0 +1,10 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: red-hat-hawtio-operator
+spec:
+  sourceNamespace: openshift-marketplace
+  source: redhat-operators
+  name: red-hat-hawtio-operator
+  channel: default
+  installPlanApproval: Automatic

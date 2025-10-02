@@ -1,0 +1,25 @@
+- op: test
+  path: /spec/type
+  value: Cluster
+
+- op: replace
+  path: /spec/type
+  value: Namespace
+
+- op: replace
+  path: /spec/auth/clientCertCommonName
+  value: hawtio-online.namespace.svc
+
+- op: replace
+  path: /spec/config/branding/appName
+  value: >-
+    Hawtio: namespace
+
+- op: replace
+  path: /spec/config/about
+  value:
+    title: >-
+      Hawtio: namespace
+    additionalInfo: |
+      The Hawtio Online Console eases the discovery and management of 'hawtio-enabled'
+      applications deployed within the specified namespace on Kubernetes/OpenShift.

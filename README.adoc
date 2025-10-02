@@ -1,0 +1,76 @@
+= Reproducer: Hawtio IP-masking breaks route diagram
+
+By default, Hawtio's Jolokia gateway masks IP addresses in
+Jolokia responses: IP addresses are replaced with the string
+"&lt;masked&gt;".
+
+Because IP addresses are relatively common in Camel endpoint URIs and
+Camel dumps URIs as XML attributes, this masking inserts invalid
+characters (ie, &lt; and &gt;) into XML attribute values.
+
+The Hawtio React UI relies upon the function `parseXML()` to read the
+dumped Camel routes into a DOM which is then used for tasks like
+rendering route diagrams. As soon as this function encounters invalid XML,
+it function exits and returns a partial DOM. This becomes a silent failure
+in the UI with knock-on effects.
+
+By masking with a value containing &lt;, Hawtio is causing the Hawtio React
+UI to parse a partial DOM. Due to this, all XML elements following the first IP address become "invisible" to Hawtio. This causes misleading
+error messages in the browser's javascript console, such as
+"Error: cannot find route 'name' in the route xml".
+It also inhibits Hawtio's ability to render route diagrams.
+
+== Prerequisites
+
+1. OpenShift Cluster
+2. `oc` command-line interface tool, logged into target cluster
+3. Java JDK 17 or greater
+
+== Deployment
+
+To deploy the reproducer, run the following commands in order:
+
+=== Create Namespace
+
+First, create the namespace and appropriate OperatorGroup.
+
+[source,bash]
+----
+oc apply -k openshift/namespace/overlays/default
+----
+
+=== Install Hawtio Operator
+
+Then subscribe to the Hawtio operator. After running this, wait for the
+operator installation to complete.
+
+[source,bash]
+----
+oc apply -k openshift/hawtio-operator/operator/overlays/v1 -n hawtio-bug-reproducer
+----
+
+=== Deploy Hawtio
+
+After the operator has finished installing, continue by deploying Hawtio
+
+[source,bash]
+----
+oc apply -k openshift/hawtio-operator/instance/overlays/default -n hawtio-bug-reproducer
+----
+
+=== Build and Deploy Sample Application
+
+Finally, build and deploy the application.
+
+[source,bash]
+----
+./mvnw clean verify -Popenshift -Djkube.namespace=hawtio-bug-reproducer
+----
+
+== Bug Behavior
+
+Once both Hawtio and the sample application are deployed, open the Hawtio
+console and log in. Then, click "Connect" for the sample application pod.
+
+After connecting to the pod, the "Route Diagram" pane is blank, exhibiting
+the bug caused by Hawtio's IP masking.

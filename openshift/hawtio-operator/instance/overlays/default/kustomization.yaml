@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- ../../base
+
+components:
+- ../../components/rbac
+- ../../components/namespaced
+
+namespace: hawtio-bug-reproducer
+
+patches:
+  - target:
+      group: hawt.io
+      version: v2
+      kind: Hawtio
+    patch: |
+      - op: replace
+        path: /spec/auth/clientCertCommonName
+        value: hawtio-online.hawtio-bug-reproducer.svc
+
+      - op: replace
+        path: /spec/config/branding/appName
+        value: >-
+          Hawtio: hawtio-bug-reproducer
+
+      - op: replace
+        path: /spec/config/about/title
+        value: >-
+          Hawtio: hawtio-bug-reproducer
